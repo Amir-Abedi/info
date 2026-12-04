@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publications | Amirali Abedi</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#16181D; --muted:#4A4F5A; --line:#E4E4DE; --bg:#FAFAF7; --accent:#3A46C8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Inter,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  a { color:inherit; text-decoration:none; }
+  a:hover { color:var(--accent); }
+  .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+  .serif { font-family:Newsreader,Georgia,serif; font-weight:500; }
+  header { display:flex; justify-content:space-between; align-items:center; height:88px; border-bottom:1px solid var(--line); }
+  header nav a { margin-left:28px; font-size:15px; color:var(--muted); }
+  header nav a.on { color:var(--ink); font-weight:500; }
+  h1 { font-size:clamp(36px,5vw,54px); line-height:1.1; margin:64px 0 48px; }
+  .pub { display:grid; grid-template-columns:200px 1fr; gap:40px; padding:36px 0; border-top:1px solid var(--line); }
+  .pub .tag { color:var(--muted); font-size:14px; }
+  .pub h2 { font-size:25px; line-height:1.3; margin:0 0 10px; }
+  .pub p { margin:0 0 6px; color:#3C414C; }
+  .award { display:inline-block; margin-top:6px; font-size:14px; font-weight:600; color:var(--accent); }
+  .profiles { padding:36px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:200px 1fr; gap:40px; }
+  .profiles a { color:var(--accent); margin-right:20px; font-size:15px; }
+  .profiles a:hover { text-decoration:underline; }
+  footer { padding:40px 0; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  @media (max-width:700px) { .pub, .profiles { grid-template-columns:1fr; gap:8px; } header nav a { margin-left:16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="index.html" class="serif" style="font-size:22px">Amirali Abedi</a>
+    <nav>
+      <a href="research.html">Research</a>
+      <a href="publications.html" class="on">Publications</a>
+      <a href="cv.pdf">CV</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <h1 class="serif">Publications</h1>
+
+  <section class="pub">
+    <div class="tag">2026<br>ISETC 2026</div>
+    <div>
+      <h2 class="serif">Patch-Based Super-Resolution Using Lightweight Convolutional Neural Networks on Resource-Constrained Microcontrollers</h2>
+      <p><strong>Amirali Abedi</strong>, Muguraș Mocofan</p>
+      <p>2026 International Symposium on Electronics and Telecommunications (ISETC)</p>
+      <span class="award">Best Student Paper Award</span>
+    </div>
+  </section>
+
+  <section class="pub">
+    <div class="tag">2026<br>ISETC 2026</div>
+    <div>
+      <h2 class="serif">Adaptive Image Restoration via Enhanced Multi-Layer SRCNN Architectures</h2>
+      <p><strong>Amirali Abedi</strong>, Muguraș Mocofan</p>
+      <p>2026 International Symposium on Electronics and Telecommunications (ISETC)</p>
+    </div>
+  </section>
+
+  <section class="pub">
+    <div class="tag">In preparation<br>Journal</div>
+    <div>
+      <h2 class="serif">Bicubic-skip residual networks for lightweight super-resolution</h2>
+      <p><strong>Amirali Abedi</strong>, Muguraș Mocofan</p>
+      <p>Working title. Manuscript in preparation.</p>
+    </div>
+  </section>
+
+  <section class="profiles">
+    <div class="tag" style="color:var(--muted);font-size:14px">Profiles</div>
+    <div>
+      <a href="https://orcid.org/0009-0007-1284-6774">ORCID</a>
+      <a href="https://github.com/Amir-Abedi">GitHub</a>
+      <a href="https://huggingface.co/AmiraliAbedi">Hugging Face</a>
+      <a href="https://www.kaggle.com/amiraliabedi97">Kaggle</a>
+    </div>
+  </section>
+
+  <footer>© 2026 Amirali Abedi · Politehnica University Timișoara, Romania</footer>
+</div>
+</body>
+</html>
