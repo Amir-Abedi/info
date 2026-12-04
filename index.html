@@ -44,6 +44,18 @@
 
   footer { padding:48px 0; font-size:14px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
   @media (max-width:600px) { header nav a { margin-left:16px; } }
+  .contact { background:#16181D; color:#FAFAF7; padding:110px 0 48px; margin-top:72px; }
+  .contact h2 { font-size:clamp(40px,6vw,64px); margin:0 0 20px; }
+  .contact-lead { font-size:19px; max-width:620px; color:#C9CBD1; margin:0 0 40px; }
+  .contact-mail { display:block; font-size:clamp(26px,4.5vw,48px); color:#fff; }
+  .contact-mail:hover { color:#A9B1FF; }
+  .contact-alt { display:inline-block; margin-top:8px; color:#C9CBD1; font-size:17px; }
+  .contact-alt:hover { color:#A9B1FF; }
+  .contact-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:56px 0 72px; }
+  .contact-grid a { border:1px solid #3A3E48; border-radius:6px; padding:22px; display:flex; flex-direction:column; gap:4px; color:#fff; }
+  .contact-grid a:hover { border-color:#A9B1FF; color:#fff; }
+  .contact-grid span { color:#9EA2AD; font-size:14px; }
+  .contact-foot { border-top:1px solid #3A3E48; padding-top:24px; margin:0; font-size:14px; color:#9EA2AD; }
 </style>
 </head>
 <body>
@@ -99,16 +111,26 @@
     <div><span>2027</span><span>Seeking a PhD position in computer vision and deep learning in Europe.</span></div>
   </section>
 
-  <footer id="contact">
-    <span>amirali.abedi@student.upt.ro</span>
-    <span>
-      <a href="https://github.com/Amir-Abedi">GitHub</a> ·
-      <a href="https://www.kaggle.com/amiraliabedi97">Kaggle</a> ·
-      <a href="https://huggingface.co/AmiraliAbedi">Hugging Face</a> ·
-      <a href="https://www.linkedin.com/in/amirali-abedi">LinkedIn</a> ·
-      <a href="https://orcid.org/0009-0007-1284-6774">ORCID</a>
-    </span>
-  </footer>
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2 class="serif">Contact</h2>
+    <p class="contact-lead">I'm applying for PhD positions in computer vision and deep learning in Europe. If you supervise work in this area, I'd be glad to hear from you.</p>
+
+    <a class="contact-mail serif" href="mailto:amirali.abedi@student.upt.ro">amirali.abedi@student.upt.ro</a>
+    <a class="contact-alt" href="mailto:amiraliabedi97@gmail.com">amiraliabedi97@gmail.com</a>
+
+    <div class="contact-grid">
+      <a href="https://github.com/Amir-Abedi"><strong>GitHub</strong><span>Code and projects</span></a>
+      <a href="https://www.kaggle.com/amiraliabedi97"><strong>Kaggle</strong><span>Notebooks and models</span></a>
+      <a href="https://huggingface.co/AmiraliAbedi"><strong>Hugging Face</strong><span>Models and experiments</span></a>
+      <a href="https://www.linkedin.com/in/amirali-abedi"><strong>LinkedIn</strong><span>Professional profile</span></a>
+      <a href="https://orcid.org/0009-0007-1284-6774"><strong>ORCID</strong><span>Publications record</span></a>
+      <a href="cv.pdf"><strong>CV</strong><span>Download as PDF</span></a>
+    </div>
+
+    <p class="contact-foot">© 2026 Amirali Abedi · Politehnica University Timișoara, Romania</p>
+  </div>
+</section>
 </main>
 
 </body>
