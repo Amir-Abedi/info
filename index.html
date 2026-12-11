@@ -62,7 +62,7 @@
   .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:24px; align-items:start; }
   .sr-stage { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:6px; background:#fff; touch-action:pan-y; cursor:crosshair; user-select:none; }
   .sr-stage img { display:block; width:100%; height:auto; }
-  .sr-lens { position:absolute; width:180px; height:180px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px var(--ink), 0 6px 20px rgba(0,0,0,.35); background-repeat:no-repeat; image-rendering:pixelated; pointer-events:none; display:none; }
+  .sr-lens { position:absolute; width:180px; height:180px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px var(--ink), 0 6px 20px rgba(0,0,0,.35); background-repeat:no-repeat; pointer-events:none; display:none; }
   .sr-hint { position:absolute; left:12px; bottom:12px; background:rgba(22,24,29,.78); color:#fff; font-size:13px; padding:5px 10px; border-radius:4px; pointer-events:none; }
   .sr-side { display:flex; flex-direction:column; gap:8px; }
   .sr-side button { text-align:left; font:inherit; font-size:14px; padding:9px 12px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
@@ -76,6 +76,17 @@
   .sr-lr { display:flex; align-items:center; gap:12px; margin-top:16px; font-size:13px; color:var(--muted); }
   .sr-lr img { height:64px; width:auto; image-rendering:pixelated; border:1px solid var(--line); border-radius:3px; }
   @media (max-width:800px) { .sr-layout { grid-template-columns:1fr; } .sr-side { flex-direction:row; flex-wrap:wrap; } .sr-lens { width:140px; height:140px; } }
+
+  /* QUALITY LADDER */
+  .ql-stage { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .ql-stage img { display:block; width:100%; height:auto; }
+  .ql-stage img.ql-layer { position:absolute; inset:0; height:100%; object-fit:cover; opacity:0; }
+  .ql-cap { position:absolute; left:12px; top:12px; background:rgba(22,24,29,.8); color:#fff; font-size:14px; padding:6px 12px; border-radius:4px; pointer-events:none; }
+  .ql-range { width:100%; margin:18px 0 6px; accent-color:var(--accent); }
+  .ql-ticks { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  .ql-ticks span { cursor:pointer; text-align:center; flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .ql-ticks span.on { color:var(--accent); font-weight:600; }
+  @media (max-width:800px) { .ql-ticks { font-size:10px; } }
 </style>
 </head>
 <body>
@@ -125,6 +136,18 @@
   </section>
 
 
+
+  <section class="block" id="ladder">
+    <h2 class="serif">Quality ladder</h2>
+    <p class="sr-lead">Drag the slider: the same photo of the Timișoara cathedral goes from the 4× downscaled input, through bicubic and the super-resolution models, up to the original.</p>
+    <div class="ql-stage" id="qlStage">
+      <img id="qlBase" alt="Original photo">
+      <div class="ql-cap" id="qlCap"></div>
+    </div>
+    <input class="ql-range" id="qlRange" type="range" min="0" max="1" step="0.001" value="0" aria-label="Quality ladder">
+    <div class="ql-ticks" id="qlTicks"></div>
+  </section>
+
   <section class="block" id="showcase">
     <h2 class="serif">Super-resolution showcase</h2>
     <p class="sr-lead">A photo of the cathedral in Timișoara, downscaled 4× and upscaled back with ten methods. Move over the image to magnify; the lens stays in place when you switch method, so you can compare the same region.</p>
@@ -137,7 +160,7 @@
         </div>
         <div class="sr-bar">
           <span><strong id="srName"></strong> <span id="srPsnr"></span></span>
-          <span>Zoom: 4×</span>
+          <span>Lens: actual pixels of the file (1:1)</span>
         </div>
         <div class="sr-lr"><img id="srLr" alt="Low-resolution input"><span>Low-resolution input (4× smaller), shown at the same display height.</span></div>
       </div>
@@ -197,7 +220,7 @@
       psnrEl = document.getElementById("srPsnr");
   document.getElementById("srLr").src = DIR + LR_FILE;
 
-  var cur = 1, zoom = 4, px = 0.5, py = 0.5, active = false;
+  var cur = 1, px = 0.5, py = 0.5, active = false;
 
   ITEMS.forEach(function (it, i) {
     new Image().src = DIR + it.file; // preload
@@ -218,14 +241,15 @@
   }
 
   function draw() {
-    if (!active) return;
+    if (!active || !main.naturalWidth) return;
     var w = stage.clientWidth, h = stage.clientHeight, L = lens.offsetWidth;
+    var nw = main.naturalWidth, nh = main.naturalHeight; // lens shows real file pixels 1:1, no resampling
     lens.style.display = "block";
     lens.style.left = (px * w - L / 2) + "px";
     lens.style.top = (py * h - L / 2) + "px";
     lens.style.backgroundImage = "url(" + main.src + ")";
-    lens.style.backgroundSize = (w * zoom) + "px " + (h * zoom) + "px";
-    lens.style.backgroundPosition = (L / 2 - px * w * zoom) + "px " + (L / 2 - py * h * zoom) + "px";
+    lens.style.backgroundSize = nw + "px " + nh + "px";
+    lens.style.backgroundPosition = (L / 2 - px * nw) + "px " + (L / 2 - py * nh) + "px";
   }
 
   function move(e) {
@@ -245,6 +269,64 @@
   });
 
   select(1);
+})();
+</script>
+
+
+<script>
+(function () {
+  // Edit this list. Order = left to right on the slider. Optional psnr (dB) is shown next to the name.
+  var DIR = "images/";
+  var STEPS = [
+    { name: "Input 4× smaller", file: "lr.png",      psnr: null },
+    { name: "Bicubic",          file: "bicubic.png", psnr: null },
+    { name: "SRCNN",            file: "srcnn.png",   psnr: null },
+    { name: "FSRCNN",           file: "fsrcnn.png",  psnr: null },
+    { name: "ESPCN",            file: "espcn.png",   psnr: null },
+    { name: "ABPN",             file: "abpn.png",    psnr: null },
+    { name: "SESR",             file: "sesr.png",    psnr: null },
+    { name: "VDSR",             file: "vdsr.png",    psnr: null },
+    { name: "EDSR",             file: "edsr.png",    psnr: null },
+    { name: "SCRNet",           file: "scrnet.png",  psnr: null },
+    { name: "SPAN",             file: "span.png",    psnr: null },
+    { name: "Original",         file: "original.png", psnr: null }
+  ];
+  var stage = document.getElementById("qlStage"), base = document.getElementById("qlBase"),
+      cap = document.getElementById("qlCap"), range = document.getElementById("qlRange"),
+      ticks = document.getElementById("qlTicks");
+  var N = STEPS.length, layers = [];
+  range.max = N - 1;
+
+  base.src = DIR + STEPS[N - 1].file;   // invisible, only gives the frame its height
+  base.style.visibility = "hidden";
+
+  STEPS.forEach(function (st, i) {
+    var img = document.createElement("img");
+    img.className = "ql-layer"; img.alt = st.name; img.src = DIR + st.file;
+    stage.insertBefore(img, cap); layers.push(img);
+    var t = document.createElement("span"); t.textContent = st.name;
+    t.onclick = function () { range.value = i; update(); };
+    ticks.appendChild(t);
+  });
+
+  function update() {
+    var t = parseFloat(range.value), lo = Math.floor(t), f = t - lo, near = Math.round(t);
+    layers.forEach(function (img, i) {
+      // layer lo is fully visible; layer lo+1 fades in over it; all others hidden
+      img.style.opacity = i === lo ? 1 : (i === lo + 1 ? f : 0);
+    });
+    var st = STEPS[near];
+    cap.textContent = st.name + (st.psnr ? " \u00b7 " + st.psnr.toFixed(2) + " dB" : "");
+    Array.prototype.forEach.call(ticks.children, function (el, i) { el.classList.toggle("on", i === near); });
+  }
+  range.addEventListener("input", update);
+  range.addEventListener("keydown", function (e) {
+    var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    range.value = Math.min(N - 1, Math.max(0, Math.round(parseFloat(range.value)) + d));
+    update(); e.preventDefault();
+  });
+  update();
 })();
 </script>
 
