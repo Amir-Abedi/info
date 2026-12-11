@@ -194,7 +194,26 @@
       nameEl = document.getElementById("srName"),
       psnrEl = document.getElementById("srPsnr");
 
-  document.getElementById("srLr").src = DIR + LR_FILE;
+  // LR image: use images/lr.png if it exists, otherwise make it in the browser
+  // from original.png (4x smaller), so it never shows as a broken image.
+  var lrImg = document.getElementById("srLr");
+  lrImg.onerror = function () {
+    lrImg.onerror = null;
+    var o = new Image();
+    o.onload = function () {
+      var c = document.createElement("canvas");
+      c.width  = Math.max(1, Math.round(o.naturalWidth / 4));
+      c.height = Math.max(1, Math.round(o.naturalHeight / 4));
+      var ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(o, 0, 0, c.width, c.height);
+      c.style.cssText = "height:64px;width:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:3px";
+      lrImg.replaceWith(c);
+    };
+    o.src = DIR + "original.png";
+  };
+  lrImg.src = DIR + LR_FILE;
 
   var cur = 0;
 
@@ -207,14 +226,39 @@
   });
 
   // If an image file is missing, say which one instead of showing a broken image.
-  main.onerror = function () {
-    psnrEl.textContent = "· file not found: " + DIR + ITEMS[cur].file;
-  };
+  // Each click shows exactly ONE image: that method's file.
+  // It also tries other extensions / capitalisation (Bicubic.png, bicubic.jpg, ...)
+  // so a slightly different file name in images/ still works.
+  var token = 0;
+  function candidates(file) {
+    var base = file.replace(/\.\w+$/, "");
+    var names = [base, base.charAt(0).toUpperCase() + base.slice(1), base.toUpperCase()];
+    var exts = ["png", "jpg", "jpeg", "webp", "PNG", "JPG"];
+    var out = [];
+    names.forEach(function (n) { exts.forEach(function (e) { out.push(DIR + n + "." + e); }); });
+    return out;
+  }
+  function showImage(it) {
+    var my = ++token, list = candidates(it.file), k = 0;
+    function next() {
+      if (my !== token) return;
+      if (k >= list.length) {
+        main.removeAttribute("src");
+        psnrEl.textContent = "· file not found: " + DIR + it.file;
+        return;
+      }
+      var t = new Image();
+      t.onload = function () { if (my === token) main.src = t.src; };
+      t.onerror = function () { k++; next(); };
+      t.src = list[k];
+    }
+    next();
+  }
 
   function select(i) {
     cur = (i + ITEMS.length) % ITEMS.length;
     var it = ITEMS[cur];
-    main.src = DIR + it.file;
+    showImage(it);
     nameEl.textContent = it.name;
     var note = cur === 0 ? "ground truth" : "4× from LR";
     psnrEl.textContent = "· " + note + (it.psnr ? " · " + it.psnr.toFixed(2) + " dB" : "");
