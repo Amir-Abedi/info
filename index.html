@@ -173,6 +173,7 @@
 (function () {
   // Edit this list: file names inside images/ and optional PSNR (dB) per method.
   var DIR = "images/";
+  var LR_FILE = "lr.png";
   var ITEMS = [
     { name: "Original (HR)", file: "original.png", psnr: null },
     { name: "Bicubic",       file: "bicubic.png",   psnr: null },
@@ -186,14 +187,16 @@
     { name: "SCRNet",        file: "scrnet.png",    psnr: null },
     { name: "SPAN",          file: "span.png",      psnr: null }
   ];
-  var LR_FILE = "lr.png";
 
-  var stage = document.getElementById("srStage"), main = document.getElementById("srMain"),
-      side = document.getElementById("srSide"), nameEl = document.getElementById("srName"),
+  var stage  = document.getElementById("srStage"),
+      main   = document.getElementById("srMain"),
+      side   = document.getElementById("srSide"),
+      nameEl = document.getElementById("srName"),
       psnrEl = document.getElementById("srPsnr");
+
   document.getElementById("srLr").src = DIR + LR_FILE;
 
-  var cur = 1;
+  var cur = 0;
 
   ITEMS.forEach(function (it, i) {
     new Image().src = DIR + it.file; // preload
@@ -203,13 +206,21 @@
     side.appendChild(b);
   });
 
+  // If an image file is missing, say which one instead of showing a broken image.
+  main.onerror = function () {
+    psnrEl.textContent = "· file not found: " + DIR + ITEMS[cur].file;
+  };
+
   function select(i) {
     cur = (i + ITEMS.length) % ITEMS.length;
     var it = ITEMS[cur];
     main.src = DIR + it.file;
     nameEl.textContent = it.name;
-    psnrEl.textContent = it.psnr ? "· " + it.psnr.toFixed(2) + " dB" : "";
-    Array.prototype.forEach.call(side.children, function (b, k) { b.classList.toggle("on", k === cur); });
+    var note = cur === 0 ? "ground truth" : "4× from LR";
+    psnrEl.textContent = "· " + note + (it.psnr ? " · " + it.psnr.toFixed(2) + " dB" : "");
+    Array.prototype.forEach.call(side.children, function (b, k) {
+      b.classList.toggle("on", k === cur);
+    });
   }
 
   stage.addEventListener("keydown", function (e) {
