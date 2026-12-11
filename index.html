@@ -136,7 +136,6 @@
         <div class="sr-bar">
           <span><strong id="srName"></strong> <span id="srPsnr"></span></span>
         </div>
-        <div class="sr-lr"><img id="srLr" alt="Low-resolution input"><span>Low-resolution input (4× smaller), shown at the same display height.</span></div>
       </div>
       <div class="sr-side" id="srSide"></div>
     </div>
@@ -194,26 +193,6 @@
       nameEl = document.getElementById("srName"),
       psnrEl = document.getElementById("srPsnr");
 
-  // LR image: use images/lr.png if it exists, otherwise make it in the browser
-  // from original.png (4x smaller), so it never shows as a broken image.
-  var lrImg = document.getElementById("srLr");
-  lrImg.onerror = function () {
-    lrImg.onerror = null;
-    var o = new Image();
-    o.onload = function () {
-      var c = document.createElement("canvas");
-      c.width  = Math.max(1, Math.round(o.naturalWidth / 4));
-      c.height = Math.max(1, Math.round(o.naturalHeight / 4));
-      var ctx = c.getContext("2d");
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(o, 0, 0, c.width, c.height);
-      c.style.cssText = "height:64px;width:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:3px";
-      lrImg.replaceWith(c);
-    };
-    o.src = DIR + "original.png";
-  };
-  lrImg.src = DIR + LR_FILE;
 
   var cur = 0;
 
