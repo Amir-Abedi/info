@@ -56,6 +56,26 @@
   .contact-foot { border-top:1px solid var(--line); padding-top:20px; margin:0; font-size:13px; color:var(--muted); }
 
   @media (max-width:600px) { header nav a { margin-left:16px; } }
+
+  /* SR SHOWCASE */
+  .sr-lead { max-width:640px; color:#3C414C; margin:-12px 0 28px; }
+  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:24px; align-items:start; }
+  .sr-stage { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:6px; background:#fff; touch-action:pan-y; cursor:crosshair; user-select:none; }
+  .sr-stage img { display:block; width:100%; height:auto; }
+  .sr-lens { position:absolute; width:180px; height:180px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px var(--ink), 0 6px 20px rgba(0,0,0,.35); background-repeat:no-repeat; image-rendering:pixelated; pointer-events:none; display:none; }
+  .sr-hint { position:absolute; left:12px; bottom:12px; background:rgba(22,24,29,.78); color:#fff; font-size:13px; padding:5px 10px; border-radius:4px; pointer-events:none; }
+  .sr-side { display:flex; flex-direction:column; gap:8px; }
+  .sr-side button { text-align:left; font:inherit; font-size:14px; padding:9px 12px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
+  .sr-side button:hover { border-color:var(--accent); }
+  .sr-side button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .sr-side button small { opacity:.75; }
+  .sr-bar { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:14px; font-size:14px; color:var(--muted); }
+  .sr-bar strong { color:var(--ink); }
+  .sr-zoom button { font:inherit; font-size:13px; padding:4px 10px; border:1px solid var(--line); background:#fff; border-radius:4px; cursor:pointer; margin-left:4px; }
+  .sr-zoom button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .sr-lr { display:flex; align-items:center; gap:12px; margin-top:16px; font-size:13px; color:var(--muted); }
+  .sr-lr img { height:64px; width:auto; image-rendering:pixelated; border:1px solid var(--line); border-radius:3px; }
+  @media (max-width:800px) { .sr-layout { grid-template-columns:1fr; } .sr-side { flex-direction:row; flex-wrap:wrap; } .sr-lens { width:140px; height:140px; } }
 </style>
 </head>
 <body>
@@ -104,6 +124,29 @@
     </div>
   </section>
 
+
+  <section class="block" id="showcase">
+    <h2 class="serif">Super-resolution showcase</h2>
+    <p class="sr-lead">A photo of the cathedral in Timișoara, downscaled 4× and upscaled back with ten methods. Move over the image to magnify; the lens stays in place when you switch method, so you can compare the same region.</p>
+    <div class="sr-layout">
+      <div>
+        <div class="sr-stage" id="srStage" tabindex="0" aria-label="Super-resolution comparison. Use left and right arrow keys to switch method.">
+          <img id="srMain" alt="Super-resolution result">
+          <div class="sr-lens" id="srLens"></div>
+          <div class="sr-hint" id="srHint">Move over the image</div>
+        </div>
+        <div class="sr-bar">
+          <span><strong id="srName"></strong> <span id="srPsnr"></span></span>
+          <span class="sr-zoom" id="srZoom">Zoom:
+            <button data-z="3">3×</button><button data-z="5" class="on">5×</button><button data-z="8">8×</button>
+          </span>
+        </div>
+        <div class="sr-lr"><img id="srLr" alt="Low-resolution input"><span>Low-resolution input (4× smaller), shown at the same display height.</span></div>
+      </div>
+      <div class="sr-side" id="srSide"></div>
+    </div>
+  </section>
+
   <section class="block news">
     <h2 class="serif">News</h2>
     <div><span>2026</span><span>Two first-author papers presented at ISETC 2026. One received the Best Student Paper Award.</span></div>
@@ -129,6 +172,89 @@
     <p class="contact-foot">© 2026 Amirali Abedi · Politehnica University Timișoara, Romania</p>
   </section>
 </main>
+
+
+<script>
+(function () {
+  // Edit this list: file names inside images/ and optional PSNR (dB) per method.
+  var DIR = "images/";
+  var ITEMS = [
+    { name: "Original (HR)", file: "original.png", psnr: null },
+    { name: "Bicubic",       file: "bicubic.png",   psnr: null },
+    { name: "SRCNN",         file: "srcnn.png",     psnr: null },
+    { name: "FSRCNN",        file: "fsrcnn.png",    psnr: null },
+    { name: "ESPCN",         file: "espcn.png",     psnr: null },
+    { name: "ABPN",          file: "abpn.png",      psnr: null },
+    { name: "SESR",          file: "sesr.png",      psnr: null },
+    { name: "VDSR",          file: "vdsr.png",      psnr: null },
+    { name: "EDSR",          file: "edsr.png",      psnr: null },
+    { name: "SCRNet",        file: "scrnet.png",    psnr: null },
+    { name: "SPAN",          file: "span.png",      psnr: null }
+  ];
+  var LR_FILE = "lr.png";
+
+  var stage = document.getElementById("srStage"), main = document.getElementById("srMain"),
+      lens = document.getElementById("srLens"), hint = document.getElementById("srHint"),
+      side = document.getElementById("srSide"), nameEl = document.getElementById("srName"),
+      psnrEl = document.getElementById("srPsnr"), zoomBox = document.getElementById("srZoom");
+  document.getElementById("srLr").src = DIR + LR_FILE;
+
+  var cur = 1, zoom = 5, px = 0.5, py = 0.5, active = false;
+
+  ITEMS.forEach(function (it, i) {
+    new Image().src = DIR + it.file; // preload
+    var b = document.createElement("button");
+    b.innerHTML = it.name + (it.psnr ? " <small>" + it.psnr.toFixed(2) + " dB</small>" : "");
+    b.onclick = function () { select(i); };
+    side.appendChild(b);
+  });
+
+  function select(i) {
+    cur = (i + ITEMS.length) % ITEMS.length;
+    var it = ITEMS[cur];
+    main.src = DIR + it.file;
+    nameEl.textContent = it.name;
+    psnrEl.textContent = it.psnr ? "· " + it.psnr.toFixed(2) + " dB" : "";
+    Array.prototype.forEach.call(side.children, function (b, k) { b.classList.toggle("on", k === cur); });
+    draw();
+  }
+
+  function draw() {
+    if (!active) return;
+    var w = stage.clientWidth, h = stage.clientHeight, L = lens.offsetWidth;
+    lens.style.display = "block";
+    lens.style.left = (px * w - L / 2) + "px";
+    lens.style.top = (py * h - L / 2) + "px";
+    lens.style.backgroundImage = "url(" + main.src + ")";
+    lens.style.backgroundSize = (w * zoom) + "px " + (h * zoom) + "px";
+    lens.style.backgroundPosition = (L / 2 - px * w * zoom) + "px " + (L / 2 - py * h * zoom) + "px";
+  }
+
+  function move(e) {
+    var r = stage.getBoundingClientRect();
+    px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    active = true; hint.style.display = "none"; draw();
+  }
+  stage.addEventListener("pointermove", move);
+  stage.addEventListener("pointerdown", move);
+  window.addEventListener("resize", draw);
+  main.addEventListener("load", draw);
+
+  zoomBox.addEventListener("click", function (e) {
+    var z = e.target.getAttribute("data-z"); if (!z) return;
+    zoom = +z;
+    Array.prototype.forEach.call(zoomBox.querySelectorAll("button"), function (b) { b.classList.toggle("on", b === e.target); });
+    draw();
+  });
+  stage.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { select(cur + 1); e.preventDefault(); }
+    if (e.key === "ArrowLeft")  { select(cur - 1); e.preventDefault(); }
+  });
+
+  select(1);
+})();
+</script>
 
 </body>
 </html>
