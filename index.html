@@ -137,9 +137,7 @@
         </div>
         <div class="sr-bar">
           <span><strong id="srName"></strong> <span id="srPsnr"></span></span>
-          <span class="sr-zoom" id="srZoom">Zoom:
-            <button data-z="3">3×</button><button data-z="5" class="on">5×</button><button data-z="8">8×</button>
-          </span>
+          <span>Zoom: 4×</span>
         </div>
         <div class="sr-lr"><img id="srLr" alt="Low-resolution input"><span>Low-resolution input (4× smaller), shown at the same display height.</span></div>
       </div>
@@ -196,10 +194,10 @@
   var stage = document.getElementById("srStage"), main = document.getElementById("srMain"),
       lens = document.getElementById("srLens"), hint = document.getElementById("srHint"),
       side = document.getElementById("srSide"), nameEl = document.getElementById("srName"),
-      psnrEl = document.getElementById("srPsnr"), zoomBox = document.getElementById("srZoom");
+      psnrEl = document.getElementById("srPsnr");
   document.getElementById("srLr").src = DIR + LR_FILE;
 
-  var cur = 1, zoom = 5, px = 0.5, py = 0.5, active = false;
+  var cur = 1, zoom = 4, px = 0.5, py = 0.5, active = false;
 
   ITEMS.forEach(function (it, i) {
     new Image().src = DIR + it.file; // preload
@@ -241,12 +239,6 @@
   window.addEventListener("resize", draw);
   main.addEventListener("load", draw);
 
-  zoomBox.addEventListener("click", function (e) {
-    var z = e.target.getAttribute("data-z"); if (!z) return;
-    zoom = +z;
-    Array.prototype.forEach.call(zoomBox.querySelectorAll("button"), function (b) { b.classList.toggle("on", b === e.target); });
-    draw();
-  });
   stage.addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight") { select(cur + 1); e.preventDefault(); }
     if (e.key === "ArrowLeft")  { select(cur - 1); e.preventDefault(); }
