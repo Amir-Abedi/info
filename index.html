@@ -27,13 +27,16 @@
     border-bottom:1px solid var(--line);
   }
   .hero .wrap { padding-top:0; padding-bottom:72px; }
-  .hero-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:center; padding-top:24px; }
-  .hero-gt { margin:0; min-width:0; }
+  .hero-grid { display:flex; flex-wrap:wrap; gap:48px; align-items:center; padding-top:24px; }
+  .hero-grid > div { flex:1 1 360px; min-width:0; }
+  .hero-gt { flex:0 1 auto; max-width:100%; margin:0 auto; min-width:0; }
   .hero-gt-frame { width:fit-content; max-width:100%; overflow:auto; margin:0 auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
   .hero-gt figcaption { margin-top:10px; font-size:13px; color:var(--muted); text-align:center; }
   /* Images keep their own width and height (400 x 600 stays 400 x 600); never fitted to the container */
   .hero-gt img, .sr-stage img { display:block; width:auto; height:auto; max-width:none; image-rendering:pixelated; }
-  @media (max-width:900px) { .hero-grid { grid-template-columns:minmax(0,1fr); gap:32px; } }
+  /* No scrollbars; on a screen narrower than the image, drag or swipe to see the rest */
+  .hero-gt-frame, .sr-stage { scrollbar-width:none; }
+  .hero-gt-frame::-webkit-scrollbar, .sr-stage::-webkit-scrollbar { display:none; }
   .hero h1 { font-size:clamp(36px,4.5vw,56px); line-height:1.1; margin:0 0 24px; letter-spacing:-.01em; }
   .hero p { font-size:19px; max-width:560px; color:#3C414C; margin:0 0 32px; }
   .btn { display:inline-block; padding:14px 26px; border-radius:4px; font-weight:500; font-size:15px; margin-right:12px; }
@@ -66,10 +69,10 @@
 
   /* SR SHOWCASE */
   .sr-lead { max-width:640px; color:#3C414C; margin:-12px 0 28px; }
-  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:24px; align-items:start; }
+  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; }
   .sr-layout > div { min-width:0; }
   .sr-stage { position:relative; overflow:auto; width:fit-content; max-width:100%; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  .sr-side { display:flex; flex-direction:column; gap:8px; }
+  .sr-side { display:flex; flex-wrap:wrap; gap:8px; }
   .sr-side button { text-align:left; font:inherit; font-size:14px; padding:9px 12px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
   .sr-side button:hover { border-color:var(--accent); }
   .sr-side button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
@@ -280,6 +283,27 @@
   });
 
   select(0);
+
+  // Mouse drag to pan an image that is wider than its frame (touch screens swipe natively).
+  [stage, document.querySelector(".hero-gt-frame")].forEach(function (box) {
+    var x = null;
+    box.querySelector("img").addEventListener("load", function () {
+      box.style.cursor = box.scrollWidth > box.clientWidth ? "grab" : "";
+    });
+    box.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      e.preventDefault();
+      box.focus({ preventScroll: true });
+      box.setPointerCapture(e.pointerId);
+      x = e.clientX;
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (x === null) return;
+      box.scrollLeft -= e.clientX - x;
+      x = e.clientX;
+    });
+    box.addEventListener("lostpointercapture", function () { x = null; });
+  });
 })();
 </script>
 
