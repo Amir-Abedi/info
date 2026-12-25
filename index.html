@@ -26,8 +26,15 @@
       url("background.webp") center / cover no-repeat;
     border-bottom:1px solid var(--line);
   }
-  .hero .wrap { padding-top:0; padding-bottom:110px; }
-  .hero h1 { font-size:clamp(40px,6vw,68px); line-height:1.08; margin:72px 0 24px; max-width:780px; letter-spacing:-.01em; }
+  .hero .wrap { padding-top:0; padding-bottom:72px; }
+  .hero-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:center; padding-top:24px; }
+  .hero-gt { margin:0; min-width:0; }
+  .hero-gt-frame { width:fit-content; max-width:100%; max-height:70vh; overflow:auto; margin:0 auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .hero-gt figcaption { margin-top:10px; font-size:13px; color:var(--muted); text-align:center; }
+  /* Images are never stretched or shrunk: one image pixel = one screen pixel (size set in the script) */
+  .hero-gt img, .sr-stage img { display:block; max-width:none; image-rendering:pixelated; }
+  @media (max-width:900px) { .hero-grid { grid-template-columns:minmax(0,1fr); gap:32px; } }
+  .hero h1 { font-size:clamp(36px,4.5vw,56px); line-height:1.1; margin:0 0 24px; letter-spacing:-.01em; }
   .hero p { font-size:19px; max-width:560px; color:#3C414C; margin:0 0 32px; }
   .btn { display:inline-block; padding:14px 26px; border-radius:4px; font-weight:500; font-size:15px; margin-right:12px; }
   .btn.primary { background:var(--accent); color:#fff; }
@@ -60,8 +67,8 @@
   /* SR SHOWCASE */
   .sr-lead { max-width:640px; color:#3C414C; margin:-12px 0 28px; }
   .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:24px; align-items:start; }
-  .sr-stage { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:6px; background:#fff; touch-action:pan-y; }
-  .sr-stage img { display:block; width:100%; height:auto; }
+  .sr-layout > div { min-width:0; }
+  .sr-stage { position:relative; overflow:auto; width:fit-content; max-width:100%; max-height:80vh; border:1px solid var(--line); border-radius:6px; background:#fff; }
   .sr-side { display:flex; flex-direction:column; gap:8px; }
   .sr-side button { text-align:left; font:inherit; font-size:14px; padding:9px 12px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
   .sr-side button:hover { border-color:var(--accent); }
@@ -73,7 +80,7 @@
   .sr-zoom button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
   .sr-lr { display:flex; align-items:center; gap:12px; margin-top:16px; font-size:13px; color:var(--muted); }
   .sr-lr img { height:64px; width:auto; image-rendering:pixelated; border:1px solid var(--line); border-radius:3px; }
-  @media (max-width:800px) { .sr-layout { grid-template-columns:1fr; } .sr-side { flex-direction:row; flex-wrap:wrap; } }
+  @media (max-width:800px) { .sr-layout { grid-template-columns:minmax(0,1fr); } .sr-side { flex-direction:row; flex-wrap:wrap; } }
 
 </style>
 </head>
@@ -91,12 +98,22 @@
       </nav>
     </header>
 
-    <h1 class="serif">Learning Representations for Machine Perception</h1>
-    <p>I study how neural networks learn to perceive and how to optimize them, across computer vision, super-resolution, NLP, LLMs,
-      and audio signal processing, from gradient descent to lightweight CNNs running on microcontrollers and NPUs.
-      Second-year Master student in Communication Networks, Politehnica University Timișoara, Romania. Seeking a PhD position in Europe.</p>
-    <a class="btn primary" href="research.html">View research</a>
-    <a class="btn ghost" href="cv.pdf">Download CV</a>
+    <div class="hero-grid">
+      <div>
+        <h1 class="serif">Learning Representations for Machine Perception</h1>
+        <p>I study how neural networks learn to perceive and how to optimize them, across computer vision, super-resolution, NLP, LLMs,
+          and audio signal processing, from gradient descent to lightweight CNNs running on microcontrollers and NPUs.
+          Second-year Master student in Communication Networks, Politehnica University Timișoara, Romania. Seeking a PhD position in Europe.</p>
+        <a class="btn primary" href="research.html">View research</a>
+        <a class="btn ghost" href="cv.pdf">Download CV</a>
+      </div>
+      <figure class="hero-gt">
+        <div class="hero-gt-frame" tabindex="0">
+          <img id="heroGt" alt="Ground-truth photo of the cathedral in Timișoara">
+        </div>
+        <figcaption id="heroGtNote">Ground-truth image (HR), shown at its real pixel size</figcaption>
+      </figure>
+    </div>
   </div>
 </div>
 
@@ -217,21 +234,45 @@
     names.forEach(function (n) { exts.forEach(function (e) { out.push(DIR + n + "." + e); }); });
     return out;
   }
-  function showImage(it) {
-    var my = ++token, list = candidates(it.file), k = 0;
-    function next() {
-      if (my !== token) return;
-      if (k >= list.length) {
-        main.removeAttribute("src");
-        psnrEl.textContent = "· file not found: " + DIR + it.file;
-        return;
-      }
+  // Calls done(image) with the first name that loads, or done(null).
+  function findImage(file, done) {
+    var list = candidates(file), k = 0;
+    (function next() {
+      if (k >= list.length) return done(null);
       var t = new Image();
-      t.onload = function () { if (my === token) main.src = t.src; };
+      t.onload = function () { done(t); };
       t.onerror = function () { k++; next(); };
       t.src = list[k];
-    }
-    next();
+    })();
+  }
+
+  // One image pixel = one screen pixel, also on high-DPI screens and when zoomed,
+  // so the browser never interpolates the result.
+  function fitNative(img) {
+    if (!img.naturalWidth) return;
+    var r = window.devicePixelRatio || 1;
+    img.style.width  = (img.naturalWidth  / r) + "px";
+    img.style.height = (img.naturalHeight / r) + "px";
+  }
+
+  var heroGt = document.getElementById("heroGt");
+  heroGt.onload = main.onload = function () { fitNative(this); };
+  window.addEventListener("resize", function () { fitNative(heroGt); fitNative(main); });
+
+  findImage(ITEMS[0].file, function (t) {
+    if (t) heroGt.src = t.src;
+    else document.getElementById("heroGtNote").textContent = "File not found: " + DIR + ITEMS[0].file;
+  });
+
+  function showImage(it) {
+    var my = ++token;
+    findImage(it.file, function (t) {
+      if (my !== token) return;
+      if (t) { main.src = t.src; return; }
+      main.removeAttribute("src");
+      main.removeAttribute("style");
+      psnrEl.textContent = "· file not found: " + DIR + it.file;
+    });
   }
 
   function select(i) {
