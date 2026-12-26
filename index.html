@@ -73,6 +73,26 @@
   .cmp:focus-visible, .cmp-knob:focus-visible, .cmp-tabs button:focus-visible { outline:3px solid #8E97FF; outline-offset:2px; }
   .cmp-help { text-align:center; margin:16px 0 0; font-size:14px; color:var(--muted); min-height:1.6em; }
 
+  /* VIEWER + DASHBOARD */
+  #showcase { width:min(1400px, 100vw - 48px); position:relative; left:50%; transform:translateX(-50%); }
+  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:24px; align-items:start; }
+  .dash { color:#fff; border-radius:18px; padding:22px; background:linear-gradient(155deg,#2B2FA8 0%,#6A2FC4 52%,#B8267E 100%); box-shadow:0 18px 50px rgba(74,47,180,.35); font-variant-numeric:tabular-nums; }
+  .dash h3 { margin:0; font-size:26px; line-height:1.2; }
+  .dash-sub { margin:2px 0 18px; font-size:13px; color:#E6E1FF; }
+  .metric { --c:#fff; background:rgba(14,10,48,.38); border-radius:12px; padding:14px 16px; margin-top:12px; }
+  .metric-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; }
+  .metric-head small { display:block; font-size:12px; color:#CFC8F5; }
+  .metric-val { font-size:28px; font-weight:600; color:var(--c); white-space:nowrap; }
+  .metric-val i { font-style:normal; font-size:13px; margin-left:4px; }
+  .bar { display:grid; grid-template-columns:56px 1fr 56px; gap:8px; align-items:center; margin-top:6px; font-size:12px; color:#CFC8F5; }
+  .bar span:last-child { text-align:right; }
+  .bar b { height:7px; border-radius:9px; background:rgba(255,255,255,.14); overflow:hidden; }
+  .bar em { display:block; height:100%; width:0; border-radius:9px; background:rgba(255,255,255,.45); transition:width .5s ease; }
+  .bar.on { color:#fff; font-weight:600; }
+  .bar.on em { background:var(--c); }
+  @media (max-width:960px) { .sr-layout { grid-template-columns:minmax(0,1fr); } }
+  @media (prefers-reduced-motion:reduce) { .bar em { transition:none; } }
+
 </style>
 </head>
 <body>
@@ -130,7 +150,8 @@
       <button type="button" data-model="FSRCNN" aria-pressed="true">FSRCNN</button>
       <button type="button" data-model="ESPCN" aria-pressed="false">ESPCN</button>
     </div>
-    <div>
+    <div class="sr-layout">
+    <div class="sr-view">
       <div class="cmp" id="cmp" tabindex="0" aria-label="Image comparison. Arrow keys move around the picture.">
         <img id="cmpBase" alt="Bicubic upscaling">
         <div class="cmp-top"><img id="cmpModel" alt="CNN upscaling"></div>
@@ -140,7 +161,14 @@
         <span class="cmp-tag right" id="cmpTag">FSRCNN</span>
       </div>
     </div>
-    <p class="cmp-help" id="cmpHelp" aria-live="polite">Loading images…</p>
+      <p class="cmp-help" id="cmpHelp" aria-live="polite">Loading images…</p>
+    </div>
+    <aside class="dash" aria-label="Model properties">
+      <h3 class="serif" id="dashName">FSRCNN</h3>
+      <p class="dash-sub" id="dashSub"></p>
+      <div id="dashMetrics"></div>
+    </aside>
+    </div>
   </section>
 
   <section class="contact" id="contact">
@@ -164,6 +192,26 @@
 
 
 <script>
+// ===== FILL IN YOUR RESULTS HERE =====
+// Use plain numbers (no quotes, no commas), e.g. psnr: 27.45
+// null is shown as "—".
+var SR_STATS = {
+  FSRCNN: {
+    params:  null,   // in thousands (K)
+    runtime: null,   // milliseconds for this image
+    psnr:    null,   // dB, on this image
+    flops:   null    // GFLOPs to reconstruct this image
+  },
+  ESPCN: {
+    params:  null,
+    runtime: null,
+    psnr:    null,
+    flops:   null
+  }
+};
+var SR_DEVICE = "";  // hardware used for run time, e.g. "NVIDIA RTX 3060"
+// =====================================
+
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var box = $("cmp"), base = $("cmpBase"), top_ = $("cmpModel"), knob = $("cmpKnob"), help = $("cmpHelp");
@@ -182,11 +230,12 @@
   // The frame changes size; the images never do.
   function size() {
     if (!W) return;
-    // the image's own size; a wide one may extend past the text column, up to the window
+    // the image's own size; a wider one is cropped to its column and can be panned
     var pw = box.parentNode.clientWidth;
-    vw = Math.min(W, document.documentElement.clientWidth);
+    vw = Math.min(W, pw);
     vh = H;
-    box.style.marginLeft = vw > pw ? (pw - vw) / 2 + "px" : "auto";
+    box.style.marginLeft = "auto";
+    box.style.marginRight = "auto";
     box.style.width = vw + "px";
     box.style.height = vh + "px";
     box.style.touchAction = "pan-y";
@@ -227,10 +276,43 @@
   base.onerror = top_.onerror = function () { help.textContent = "Image not found: " + this.getAttribute("src"); };
   top_.onload = function () { top_.style.visibility = "visible"; help.textContent = HELP; };
 
+  // Dashboard: one tile per property, with both models as bars.
+  var METRICS = [
+    { key: "psnr",    label: "PSNR",       note: "Higher is better", unit: "dB",     color: "#5CF2C2" },
+    { key: "params",  label: "Parameters", note: "Lower is lighter", unit: "K",      color: "#FFD65C" },
+    { key: "runtime", label: "Run time",   note: "Lower is faster",  unit: "ms",     color: "#6FD8FF" },
+    { key: "flops",   label: "FLOPs",      note: "Lower is cheaper", unit: "GFLOPs", color: "#FF9EC4" }
+  ];
+  var names = Object.keys(SR_STATS);
+  function has(v) { return typeof v === "number" && isFinite(v); }
+  function show(v) { return has(v) ? v.toLocaleString("en-US", { maximumFractionDigits: 3 }) : "—"; }
+  $("dashMetrics").innerHTML = METRICS.map(function (m) {
+    return '<div class="metric" style="--c:' + m.color + '"><div class="metric-head"><div>' + m.label +
+      '<small>' + m.note + '</small></div><div class="metric-val"><span data-val="' + m.key + '"></span><i>' + m.unit + '</i></div></div>' +
+      names.map(function (n) {
+        return '<div class="bar" data-bar="' + n + '"><span>' + n + '</span><b><em data-fill="' + m.key + '"></em></b><span>' + show(SR_STATS[n][m.key]) + '</span></div>';
+      }).join("") + '</div>';
+  }).join("");
+  function dash(name) {
+    $("dashName").textContent = name;
+    $("dashSub").textContent = "Cost and quality for this 4× reconstruction" + (SR_DEVICE ? ", timed on " + SR_DEVICE : "");
+    METRICS.forEach(function (m) {
+      document.querySelector('[data-val="' + m.key + '"]').textContent = show(SR_STATS[name][m.key]);
+      var max = Math.max.apply(null, names.map(function (n) { return has(SR_STATS[n][m.key]) ? SR_STATS[n][m.key] : 0; }));
+      names.forEach(function (n) {
+        var row = document.querySelector('[data-fill="' + m.key + '"]').closest(".metric").querySelector('[data-bar="' + n + '"]');
+        var v = SR_STATS[n][m.key];
+        row.classList.toggle("on", n === name);
+        row.querySelector("em").style.width = has(v) && max > 0 ? v / max * 100 + "%" : "0";
+      });
+    });
+  }
+
   // Switching model keeps the same spot and line position, so results are comparable.
   function pick(name) {
     Array.prototype.forEach.call(tabs, function (b) { b.setAttribute("aria-pressed", b.dataset.model === name); });
     $("cmpTag").textContent = name;
+    dash(name);
     top_.alt = name + " upscaling";
     var src = "images/" + name.toLowerCase() + ".png";
     if (top_.getAttribute("src") === src) return;
