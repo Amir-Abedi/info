@@ -26,18 +26,8 @@
       url("background.webp") center / cover no-repeat;
     border-bottom:1px solid var(--line);
   }
-  .hero .wrap { padding-top:0; padding-bottom:72px; }
-  .hero-grid { display:flex; flex-wrap:wrap; gap:48px; align-items:center; padding-top:24px; }
-  .hero-grid > div { flex:1 1 360px; min-width:0; }
-  .hero-gt { flex:0 1 auto; max-width:100%; margin:0 auto; min-width:0; }
-  .hero-gt-frame { width:fit-content; max-width:100%; overflow:auto; margin:0 auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  .hero-gt figcaption { margin-top:10px; font-size:13px; color:var(--muted); text-align:center; }
-  /* Images keep their own width and height (400 x 600 stays 400 x 600); never fitted to the container */
-  .hero-gt img, .sr-stage img { display:block; width:auto; height:auto; max-width:none; image-rendering:pixelated; }
-  /* No scrollbars; on a screen narrower than the image, drag or swipe to see the rest */
-  .hero-gt-frame, .sr-stage { scrollbar-width:none; }
-  .hero-gt-frame::-webkit-scrollbar, .sr-stage::-webkit-scrollbar { display:none; }
-  .hero h1 { font-size:clamp(36px,4.5vw,56px); line-height:1.1; margin:0 0 24px; letter-spacing:-.01em; }
+  .hero .wrap { padding-top:0; padding-bottom:110px; }
+  .hero h1 { font-size:clamp(40px,6vw,68px); line-height:1.08; margin:72px 0 24px; max-width:780px; letter-spacing:-.01em; }
   .hero p { font-size:19px; max-width:560px; color:#3C414C; margin:0 0 32px; }
   .btn { display:inline-block; padding:14px 26px; border-radius:4px; font-weight:500; font-size:15px; margin-right:12px; }
   .btn.primary { background:var(--accent); color:#fff; }
@@ -67,23 +57,25 @@
 
   @media (max-width:600px) { header nav a { margin-left:16px; } }
 
-  /* SR SHOWCASE */
+  /* COMPARE VIEWER */
   .sr-lead { max-width:640px; color:#3C414C; margin:-12px 0 28px; }
-  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; }
-  .sr-layout > div { min-width:0; }
-  .sr-stage { position:relative; overflow:auto; width:fit-content; max-width:100%; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  .sr-side { display:flex; flex-wrap:wrap; gap:8px; }
-  .sr-side button { text-align:left; font:inherit; font-size:14px; padding:9px 12px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
-  .sr-side button:hover { border-color:var(--accent); }
-  .sr-side button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .sr-side button small { opacity:.75; }
-  .sr-bar { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:14px; font-size:14px; color:var(--muted); }
-  .sr-bar strong { color:var(--ink); }
-  .sr-zoom button { font:inherit; font-size:13px; padding:4px 10px; border:1px solid var(--line); background:#fff; border-radius:4px; cursor:pointer; margin-left:4px; }
-  .sr-zoom button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
-  .sr-lr { display:flex; align-items:center; gap:12px; margin-top:16px; font-size:13px; color:var(--muted); }
-  .sr-lr img { height:64px; width:auto; image-rendering:pixelated; border:1px solid var(--line); border-radius:3px; }
-  @media (max-width:800px) { .sr-layout { grid-template-columns:minmax(0,1fr); } .sr-side { flex-direction:row; flex-wrap:wrap; } }
+  .cmp-tabs { display:flex; width:fit-content; margin:0 auto 18px; padding:4px; border:1px solid var(--line); border-radius:999px; background:#fff; }
+  .cmp-tabs button { font:600 15px Inter,sans-serif; padding:10px 28px; border:0; border-radius:999px; background:none; color:var(--muted); cursor:pointer; }
+  .cmp-tabs button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  .cmp { --split:50%; position:relative; overflow:hidden; margin:0 auto; height:300px; border-radius:10px; background:var(--ink); box-shadow:0 18px 50px rgba(22,24,29,.22); user-select:none; cursor:ew-resize; }
+  .cmp.pan { cursor:grab; }
+  .cmp.pan:active { cursor:grabbing; }
+  .cmp img { position:absolute; left:0; top:0; max-width:none; image-rendering:pixelated; pointer-events:none; }
+  .cmp-top { position:absolute; inset:0; clip-path:inset(0 0 0 var(--split)); }
+  .cmp-line { position:absolute; top:0; bottom:0; left:var(--split); width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 8px rgba(0,0,0,.7); pointer-events:none; }
+  .cmp-knob { position:absolute; top:50%; left:var(--split); transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:#fff; color:var(--accent); display:grid; place-items:center; font-size:14px; letter-spacing:3px; padding-left:3px; box-shadow:0 2px 12px rgba(0,0,0,.45); cursor:ew-resize; }
+  .cmp-tag, .cmp-full { position:absolute; padding:5px 12px; border-radius:999px; background:rgba(22,24,29,.78); color:#fff; font:500 13px Inter,sans-serif; }
+  .cmp-tag { top:12px; left:12px; pointer-events:none; }
+  .cmp-tag.right { left:auto; right:12px; }
+  .cmp-full { right:12px; bottom:12px; border:0; cursor:pointer; }
+  .cmp:fullscreen { border-radius:0; }
+  .cmp:focus-visible, .cmp-knob:focus-visible, .cmp button:focus-visible, .cmp-tabs button:focus-visible { outline:3px solid #8E97FF; outline-offset:2px; }
+  .cmp-help { text-align:center; margin:16px 0 0; font-size:14px; color:var(--muted); min-height:1.6em; }
 
 </style>
 </head>
@@ -101,22 +93,12 @@
       </nav>
     </header>
 
-    <div class="hero-grid">
-      <div>
-        <h1 class="serif">Learning Representations for Machine Perception</h1>
+    <h1 class="serif">Learning Representations for Machine Perception</h1>
         <p>I study how neural networks learn to perceive and how to optimize them, across computer vision, super-resolution, NLP, LLMs,
           and audio signal processing, from gradient descent to lightweight CNNs running on microcontrollers and NPUs.
           Second-year Master student in Communication Networks, Politehnica University Timișoara, Romania. Seeking a PhD position in Europe.</p>
         <a class="btn primary" href="research.html">View research</a>
         <a class="btn ghost" href="cv.pdf">Download CV</a>
-      </div>
-      <figure class="hero-gt">
-        <div class="hero-gt-frame" tabindex="0">
-          <img id="heroGt" alt="Ground-truth photo of the cathedral in Timișoara">
-        </div>
-        <figcaption id="heroGtNote">Ground-truth image (HR), shown at its original size</figcaption>
-      </figure>
-    </div>
   </div>
 </div>
 
@@ -146,19 +128,24 @@
 
 
   <section class="block" id="showcase">
-    <h2 class="serif">Super-resolution showcase</h2>
-    <p class="sr-lead">A photo of the cathedral in Timișoara, downscaled 4× and upscaled back with ten methods. Click a method to see its result.</p>
-    <div class="sr-layout">
-      <div>
-        <div class="sr-stage" id="srStage" tabindex="0" aria-label="Super-resolution comparison. Use left and right arrow keys to switch method.">
-          <img id="srMain" alt="Super-resolution result">
-        </div>
-        <div class="sr-bar">
-          <span><strong id="srName"></strong> <span id="srPsnr"></span></span>
-        </div>
-      </div>
-      <div class="sr-side" id="srSide"></div>
+    <h2 class="serif">See the difference</h2>
+    <p class="sr-lead">A photo of the cathedral in Timișoara, upscaled 4×. Pick a model and drag the line to compare it with bicubic interpolation.</p>
+    <div class="cmp-tabs" role="group" aria-label="Model to compare with bicubic">
+      <button type="button" data-model="FSRCNN" aria-pressed="true">FSRCNN</button>
+      <button type="button" data-model="ESPCN" aria-pressed="false">ESPCN</button>
     </div>
+    <div>
+      <div class="cmp" id="cmp" tabindex="0" aria-label="Image comparison. Arrow keys move around the picture.">
+        <img id="cmpBase" alt="Bicubic upscaling">
+        <div class="cmp-top"><img id="cmpModel" alt="CNN upscaling"></div>
+        <div class="cmp-line"></div>
+        <div class="cmp-knob" id="cmpKnob" tabindex="0" role="slider" aria-label="Comparison line" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">◀▶</div>
+        <span class="cmp-tag">Bicubic</span>
+        <span class="cmp-tag right" id="cmpTag">FSRCNN</span>
+        <button type="button" class="cmp-full" id="cmpFull">Full screen</button>
+      </div>
+    </div>
+    <p class="cmp-help" id="cmpHelp" aria-live="polite">Loading images…</p>
   </section>
 
   <section class="block news">
@@ -190,120 +177,108 @@
 
 <script>
 (function () {
-  // Edit this list: file names inside images/ and optional PSNR (dB) per method.
-  var DIR = "images/";
-  var LR_FILE = "lr.png";
-  var ITEMS = [
-    { name: "Original (HR)", file: "original.png", psnr: null },
-    { name: "Bicubic",       file: "bicubic.png",   psnr: null },
-    { name: "SRCNN",         file: "srcnn.png",     psnr: null },
-    { name: "FSRCNN",        file: "fsrcnn.png",    psnr: null },
-    { name: "ESPCN",         file: "espcn.png",     psnr: null },
-    { name: "ABPN",          file: "abpn.png",      psnr: null },
-    { name: "SESR",          file: "sesr.png",      psnr: null },
-    { name: "VDSR",          file: "vdsr.png",      psnr: null },
-    { name: "EDSR",          file: "edsr.png",      psnr: null },
-    { name: "SCRNet",        file: "scrnet.png",    psnr: null },
-    { name: "SPAN",          file: "span.png",      psnr: null }
-  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $("cmp"), base = $("cmpBase"), top_ = $("cmpModel"), knob = $("cmpKnob"), help = $("cmpHelp"), full = $("cmpFull");
+  var tabs = document.querySelectorAll(".cmp-tabs button");
+  var W = 0, H = 0, vw = 0, vh = 0, x = 0, y = 0, f = 0.5, mode = null, lx = 0, ly = 0, anim = 0;
+  var HELP = "";
 
-  var stage  = document.getElementById("srStage"),
-      main   = document.getElementById("srMain"),
-      side   = document.getElementById("srSide"),
-      nameEl = document.getElementById("srName"),
-      psnrEl = document.getElementById("srPsnr");
-
-
-  var cur = 0;
-
-  ITEMS.forEach(function (it, i) {
-    new Image().src = DIR + it.file; // preload
-    var b = document.createElement("button");
-    b.innerHTML = it.name + (it.psnr ? " <small>" + it.psnr.toFixed(2) + " dB</small>" : "");
-    b.onclick = function () { select(i); };
-    side.appendChild(b);
-  });
-
-  // If an image file is missing, say which one instead of showing a broken image.
-  // Each click shows exactly ONE image: that method's file.
-  // It also tries other extensions / capitalisation (Bicubic.png, bicubic.jpg, ...)
-  // so a slightly different file name in images/ still works.
-  var token = 0;
-  function candidates(file) {
-    var base = file.replace(/\.\w+$/, "");
-    var names = [base, base.charAt(0).toUpperCase() + base.slice(1), base.toUpperCase()];
-    var exts = ["png", "jpg", "jpeg", "webp", "PNG", "JPG"];
-    var out = [];
-    names.forEach(function (n) { exts.forEach(function (e) { out.push(DIR + n + "." + e); }); });
-    return out;
+  // Keeps the view inside the picture, or centres a picture smaller than the frame.
+  function clamp(v, img, view) { return img <= view ? (img - view) / 2 : Math.max(0, Math.min(v, img - view)); }
+  function draw() {
+    x = clamp(x, W, vw); y = clamp(y, H, vh);
+    base.style.transform = top_.style.transform = "translate(" + -Math.round(x) + "px," + -Math.round(y) + "px)";
+    box.style.setProperty("--split", Math.round(f * vw) + "px");
+    knob.setAttribute("aria-valuenow", Math.round(f * 100));
   }
-  // Calls done(image) with the first name that loads, or done(null).
-  function findImage(file, done) {
-    var list = candidates(file), k = 0;
-    (function next() {
-      if (k >= list.length) return done(null);
-      var t = new Image();
-      t.onload = function () { done(t); };
-      t.onerror = function () { k++; next(); };
-      t.src = list[k];
-    })();
+  // The frame changes size; the images never do.
+  function size() {
+    if (!W) return;
+    var isFull = document.fullscreenElement === box;
+    vw = isFull ? window.innerWidth : Math.min(W, box.parentNode.clientWidth);
+    vh = isFull ? window.innerHeight : Math.min(H, window.innerWidth < 600 ? 460 : 600);
+    box.style.width = isFull ? "" : vw + "px";
+    box.style.height = isFull ? "" : vh + "px";
+    box.style.touchAction = H > vh ? "none" : "pan-y";
+    var pans = W > vw || H > vh;
+    box.classList.toggle("pan", pans);
+    HELP = pans ? "Drag the line to compare. Drag the picture to look around." : "Drag to compare.";
+    help.textContent = HELP;
+    full.textContent = isFull ? "Exit full screen" : "Full screen";
+    draw();
   }
 
-  var heroGt = document.getElementById("heroGt");
-  findImage(ITEMS[0].file, function (t) {
-    if (t) heroGt.src = t.src;
-    else document.getElementById("heroGtNote").textContent = "File not found: " + DIR + ITEMS[0].file;
-  });
-
-  function showImage(it) {
-    var my = ++token;
-    findImage(it.file, function (t) {
-      if (my !== token) return;
-      if (t) { main.src = t.src; return; }
-      main.removeAttribute("src");
-      psnrEl.textContent = "· file not found: " + DIR + it.file;
+  // One short sweep the first time the viewer is seen.
+  function sweep() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var t0 = null;
+    anim = requestAnimationFrame(function step(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min((t - t0) / 1800, 1);
+      f = 0.5 + 0.3 * Math.sin(p * 2 * Math.PI); draw();
+      if (p < 1) anim = requestAnimationFrame(step);
     });
   }
+  function stop() { cancelAnimationFrame(anim); }
 
-  function select(i) {
-    cur = (i + ITEMS.length) % ITEMS.length;
-    var it = ITEMS[cur];
-    showImage(it);
-    nameEl.textContent = it.name;
-    var note = cur === 0 ? "ground truth" : "4× from LR";
-    psnrEl.textContent = "· " + note + (it.psnr ? " · " + it.psnr.toFixed(2) + " dB" : "");
-    Array.prototype.forEach.call(side.children, function (b, k) {
-      b.classList.toggle("on", k === cur);
-    });
+  base.onload = function () {
+    W = base.naturalWidth; H = base.naturalHeight;
+    size(); x = (W - vw) / 2; y = (H - vh) / 2; draw();
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); sweep(); } }, { threshold: 0.6 });
+      io.observe(box);
+    }
+  };
+  base.onerror = top_.onerror = function () { help.textContent = "Image not found: " + this.getAttribute("src"); };
+  top_.onload = function () { top_.style.visibility = "visible"; help.textContent = HELP; };
+
+  // Switching model keeps the same spot and line position, so results are comparable.
+  function pick(name) {
+    Array.prototype.forEach.call(tabs, function (b) { b.setAttribute("aria-pressed", b.dataset.model === name); });
+    $("cmpTag").textContent = name;
+    top_.alt = name + " upscaling";
+    var src = "images/" + name.toLowerCase() + ".png";
+    if (top_.getAttribute("src") === src) return;
+    top_.style.visibility = "hidden";
+    help.textContent = "Loading " + name + "…";
+    top_.src = src;
   }
+  Array.prototype.forEach.call(tabs, function (b) { b.onclick = function () { pick(b.dataset.model); }; });
 
-  stage.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { select(cur + 1); e.preventDefault(); }
-    if (e.key === "ArrowLeft")  { select(cur - 1); e.preventDefault(); }
+  function setSplit(clientX) {
+    var r = box.getBoundingClientRect();
+    f = Math.max(0, Math.min(1, (clientX - r.left) / r.width)); draw();
+  }
+  box.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0 || e.target === full) return;
+    e.preventDefault(); stop();
+    var near = Math.abs(e.clientX - box.getBoundingClientRect().left - f * vw) < 28;
+    mode = near || !box.classList.contains("pan") ? "split" : "pan";
+    lx = e.clientX; ly = e.clientY;
+    box.setPointerCapture(e.pointerId);
+    if (mode === "split") setSplit(e.clientX);
+  });
+  box.addEventListener("pointermove", function (e) {
+    if (mode === "split") setSplit(e.clientX);
+    else if (mode === "pan") { x -= e.clientX - lx; y -= e.clientY - ly; lx = e.clientX; ly = e.clientY; draw(); }
+  });
+  box.addEventListener("lostpointercapture", function () { mode = null; });
+
+  box.addEventListener("keydown", function (e) {
+    var k = { ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60] }[e.key];
+    if (!k) return;
+    e.preventDefault(); stop();
+    if (e.target === knob) { f = Math.max(0, Math.min(1, f + (k[0] + k[1]) / 3000)); draw(); }
+    else { x += k[0]; y += k[1]; draw(); }
   });
 
-  select(0);
+  if (!box.requestFullscreen) full.hidden = true;
+  full.onclick = function () { document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen(); };
+  document.addEventListener("fullscreenchange", size);
+  window.addEventListener("resize", size);
 
-  // Mouse drag to pan an image that is wider than its frame (touch screens swipe natively).
-  [stage, document.querySelector(".hero-gt-frame")].forEach(function (box) {
-    var x = null;
-    box.querySelector("img").addEventListener("load", function () {
-      box.style.cursor = box.scrollWidth > box.clientWidth ? "grab" : "";
-    });
-    box.addEventListener("pointerdown", function (e) {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      e.preventDefault();
-      box.focus({ preventScroll: true });
-      box.setPointerCapture(e.pointerId);
-      x = e.clientX;
-    });
-    box.addEventListener("pointermove", function (e) {
-      if (x === null) return;
-      box.scrollLeft -= e.clientX - x;
-      x = e.clientX;
-    });
-    box.addEventListener("lostpointercapture", function () { x = null; });
-  });
+  base.src = "images/bicubic.png";
+  pick("FSRCNN");
 })();
 </script>
 
