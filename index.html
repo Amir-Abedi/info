@@ -182,17 +182,26 @@
   // The frame changes size; the images never do.
   function size() {
     if (!W) return;
-    vw = Math.min(W, box.parentNode.clientWidth);
-    vh = Math.min(H, window.innerWidth < 600 ? 460 : 600);
+    // the image's own size; a wide one may extend past the text column, up to the window
+    var pw = box.parentNode.clientWidth;
+    vw = Math.min(W, document.documentElement.clientWidth);
+    vh = H;
+    box.style.marginLeft = vw > pw ? (pw - vw) / 2 + "px" : "auto";
     box.style.width = vw + "px";
     box.style.height = vh + "px";
-    box.style.touchAction = H > vh ? "none" : "pan-y";
-    var pans = W > vw || H > vh;
+    box.style.touchAction = "pan-y";
+    var pans = W > vw;
     box.classList.toggle("pan", pans);
     HELP = pans ? "Drag the line to compare. Drag the picture to look around." : "Drag to compare.";
     help.textContent = HELP;
     draw();
+    placeKnob();
   }
+  // Keeps the round handle on screen when the picture is taller than the window.
+  function placeKnob() {
+    knob.style.top = Math.max(30, Math.min(vh - 30, window.innerHeight / 2 - box.getBoundingClientRect().top)) + "px";
+  }
+  window.addEventListener("scroll", placeKnob, { passive: true });
 
   // One short sweep the first time the viewer is seen.
   function sweep() {
@@ -211,7 +220,7 @@
     W = base.naturalWidth; H = base.naturalHeight;
     size(); x = (W - vw) / 2; y = (H - vh) / 2; draw();
     if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); sweep(); } }, { threshold: 0.6 });
+      var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); sweep(); } }, { rootMargin: "0px 0px -40% 0px" });
       io.observe(box);
     }
   };
@@ -251,7 +260,7 @@
   box.addEventListener("lostpointercapture", function () { mode = null; });
 
   box.addEventListener("keydown", function (e) {
-    var k = { ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60] }[e.key];
+    var k = { ArrowLeft: [-60, 0], ArrowRight: [60, 0] }[e.key];
     if (!k) return;
     e.preventDefault(); stop();
     if (e.target === knob) { f = Math.max(0, Math.min(1, f + (k[0] + k[1]) / 3000)); draw(); }
