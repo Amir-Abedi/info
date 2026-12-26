@@ -40,8 +40,6 @@
   .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:28px; }
   .card h3 { font-size:22px; line-height:1.3; margin:0 0 10px; }
   .card p { margin:0 0 6px; color:#3C414C; font-size:15px; }
-  .news div { display:grid; grid-template-columns:100px 1fr; padding:16px 0; border-top:1px solid var(--line); }
-  .news div span:first-child { color:var(--muted); font-size:14px; }
 
   /* CONTACT */
   .contact { padding:64px 0 32px; }
@@ -69,12 +67,10 @@
   .cmp-top { position:absolute; inset:0; clip-path:inset(0 0 0 var(--split)); }
   .cmp-line { position:absolute; top:0; bottom:0; left:var(--split); width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 8px rgba(0,0,0,.7); pointer-events:none; }
   .cmp-knob { position:absolute; top:50%; left:var(--split); transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:#fff; color:var(--accent); display:grid; place-items:center; font-size:14px; letter-spacing:3px; padding-left:3px; box-shadow:0 2px 12px rgba(0,0,0,.45); cursor:ew-resize; }
-  .cmp-tag, .cmp-full { position:absolute; padding:5px 12px; border-radius:999px; background:rgba(22,24,29,.78); color:#fff; font:500 13px Inter,sans-serif; }
+  .cmp-tag { position:absolute; padding:5px 12px; border-radius:999px; background:rgba(22,24,29,.78); color:#fff; font:500 13px Inter,sans-serif; }
   .cmp-tag { top:12px; left:12px; pointer-events:none; }
   .cmp-tag.right { left:auto; right:12px; }
-  .cmp-full { right:12px; bottom:12px; border:0; cursor:pointer; }
-  .cmp:fullscreen { border-radius:0; }
-  .cmp:focus-visible, .cmp-knob:focus-visible, .cmp button:focus-visible, .cmp-tabs button:focus-visible { outline:3px solid #8E97FF; outline-offset:2px; }
+  .cmp:focus-visible, .cmp-knob:focus-visible, .cmp-tabs button:focus-visible { outline:3px solid #8E97FF; outline-offset:2px; }
   .cmp-help { text-align:center; margin:16px 0 0; font-size:14px; color:var(--muted); min-height:1.6em; }
 
 </style>
@@ -142,17 +138,9 @@
         <div class="cmp-knob" id="cmpKnob" tabindex="0" role="slider" aria-label="Comparison line" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">◀▶</div>
         <span class="cmp-tag">Bicubic</span>
         <span class="cmp-tag right" id="cmpTag">FSRCNN</span>
-        <button type="button" class="cmp-full" id="cmpFull">Full screen</button>
       </div>
     </div>
     <p class="cmp-help" id="cmpHelp" aria-live="polite">Loading images…</p>
-  </section>
-
-  <section class="block news">
-    <h2 class="serif">News</h2>
-    <div><span>2026</span><span>Two first-author papers presented at ISETC 2026. One received the Best Student Paper Award.</span></div>
-    <div><span>2026</span><span>Preparing a journal version of the bicubic-skip SR work.</span></div>
-    <div><span>2027</span><span>Seeking a PhD position in computer vision and deep learning in Europe.</span></div>
   </section>
 
   <section class="contact" id="contact">
@@ -178,7 +166,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var box = $("cmp"), base = $("cmpBase"), top_ = $("cmpModel"), knob = $("cmpKnob"), help = $("cmpHelp"), full = $("cmpFull");
+  var box = $("cmp"), base = $("cmpBase"), top_ = $("cmpModel"), knob = $("cmpKnob"), help = $("cmpHelp");
   var tabs = document.querySelectorAll(".cmp-tabs button");
   var W = 0, H = 0, vw = 0, vh = 0, x = 0, y = 0, f = 0.5, mode = null, lx = 0, ly = 0, anim = 0;
   var HELP = "";
@@ -194,17 +182,15 @@
   // The frame changes size; the images never do.
   function size() {
     if (!W) return;
-    var isFull = document.fullscreenElement === box;
-    vw = isFull ? window.innerWidth : Math.min(W, box.parentNode.clientWidth);
-    vh = isFull ? window.innerHeight : Math.min(H, window.innerWidth < 600 ? 460 : 600);
-    box.style.width = isFull ? "" : vw + "px";
-    box.style.height = isFull ? "" : vh + "px";
+    vw = Math.min(W, box.parentNode.clientWidth);
+    vh = Math.min(H, window.innerWidth < 600 ? 460 : 600);
+    box.style.width = vw + "px";
+    box.style.height = vh + "px";
     box.style.touchAction = H > vh ? "none" : "pan-y";
     var pans = W > vw || H > vh;
     box.classList.toggle("pan", pans);
     HELP = pans ? "Drag the line to compare. Drag the picture to look around." : "Drag to compare.";
     help.textContent = HELP;
-    full.textContent = isFull ? "Exit full screen" : "Full screen";
     draw();
   }
 
@@ -250,7 +236,7 @@
     f = Math.max(0, Math.min(1, (clientX - r.left) / r.width)); draw();
   }
   box.addEventListener("pointerdown", function (e) {
-    if (e.button !== 0 || e.target === full) return;
+    if (e.button !== 0) return;
     e.preventDefault(); stop();
     var near = Math.abs(e.clientX - box.getBoundingClientRect().left - f * vw) < 28;
     mode = near || !box.classList.contains("pan") ? "split" : "pan";
@@ -272,9 +258,6 @@
     else { x += k[0]; y += k[1]; draw(); }
   });
 
-  if (!box.requestFullscreen) full.hidden = true;
-  full.onclick = function () { document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen(); };
-  document.addEventListener("fullscreenchange", size);
   window.addEventListener("resize", size);
 
   base.src = "images/bicubic.png";
