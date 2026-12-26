@@ -75,12 +75,12 @@
 
   /* VIEWER + DASHBOARD */
   #showcase { width:min(1400px, 100vw - 48px); position:relative; left:50%; transform:translateX(-50%); }
-  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:24px; align-items:start; }
+  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(240px,30vw,360px); gap:20px; align-items:start; }
   .dash { color:#fff; border-radius:18px; padding:22px; background:linear-gradient(155deg,#2B2FA8 0%,#6A2FC4 52%,#B8267E 100%); box-shadow:0 18px 50px rgba(74,47,180,.35); font-variant-numeric:tabular-nums; }
   .dash h3 { margin:0; font-size:26px; line-height:1.2; }
   .dash-sub { margin:2px 0 18px; font-size:13px; color:#E6E1FF; }
   .metric { --c:#fff; background:rgba(14,10,48,.38); border-radius:12px; padding:14px 16px; margin-top:12px; }
-  .metric-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; }
+  .metric-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 12px; font-size:14px; }
   .metric-head small { display:block; font-size:12px; color:#CFC8F5; }
   .metric-val { font-size:28px; font-weight:600; color:var(--c); white-space:nowrap; }
   .metric-val i { font-style:normal; font-size:13px; margin-left:4px; }
@@ -90,7 +90,8 @@
   .bar em { display:block; height:100%; width:0; border-radius:9px; background:rgba(255,255,255,.45); transition:width .5s ease; }
   .bar.on { color:#fff; font-weight:600; }
   .bar.on em { background:var(--c); }
-  @media (max-width:960px) { .sr-layout { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:900px) { .dash { padding:14px; } .metric { padding:12px; } .metric-val { font-size:22px; } .bar { grid-template-columns:48px 1fr 44px; gap:6px; } }
+  @media (max-width:640px) { .sr-layout { grid-template-columns:minmax(0,1fr); } }
   @media (prefers-reduced-motion:reduce) { .bar em { transition:none; } }
 
 </style>
@@ -145,7 +146,7 @@
 
   <section class="block" id="showcase">
     <h2 class="serif">See the difference</h2>
-    <p class="sr-lead">A photo of the cathedral in Timișoara, upscaled 4×. Pick a model and drag the line to compare it with bicubic interpolation.</p>
+    <p class="sr-lead">A photo of the cathedral in Timișoara, upscaled 2×. Pick a model and drag the line to compare it with bicubic interpolation.</p>
     <div class="cmp-tabs" role="group" aria-label="Model to compare with bicubic">
       <button type="button" data-model="FSRCNN" aria-pressed="true">FSRCNN</button>
       <button type="button" data-model="ESPCN" aria-pressed="false">ESPCN</button>
@@ -197,19 +198,19 @@
 // null is shown as "—".
 var SR_STATS = {
   FSRCNN: {
-    params:  null,   // in thousands (K)
-    runtime: null,   // milliseconds for this image
-    psnr:    null,   // dB, on this image
-    flops:   null    // GFLOPs to reconstruct this image
+    params:  12.809,   // in thousands (K)
+    runtime: 97.799,   // milliseconds for this image
+    psnr:    31.88,    // dB, on this image
+    flops:   1.78      // GFLOPs to reconstruct this image
   },
   ESPCN: {
-    params:  null,
-    runtime: null,
-    psnr:    null,
-    flops:   null
+    params:  21.284,
+    runtime: 45.044,
+    psnr:    31.48,
+    flops:   3.026
   }
 };
-var SR_DEVICE = "";  // hardware used for run time, e.g. "NVIDIA RTX 3060"
+var SR_DEVICE = "a Kaggle CPU (x86_64)";  // hardware used for run time
 // =====================================
 
 (function () {
@@ -295,7 +296,7 @@ var SR_DEVICE = "";  // hardware used for run time, e.g. "NVIDIA RTX 3060"
   }).join("");
   function dash(name) {
     $("dashName").textContent = name;
-    $("dashSub").textContent = "Cost and quality for this 4× reconstruction" + (SR_DEVICE ? ", timed on " + SR_DEVICE : "");
+    $("dashSub").textContent = "Cost and quality for this 2× reconstruction" + (SR_DEVICE ? ", timed on " + SR_DEVICE : "");
     METRICS.forEach(function (m) {
       document.querySelector('[data-val="' + m.key + '"]').textContent = show(SR_STATS[name][m.key]);
       var max = Math.max.apply(null, names.map(function (n) { return has(SR_STATS[n][m.key]) ? SR_STATS[n][m.key] : 0; }));
