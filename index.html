@@ -75,11 +75,14 @@
 
   /* VIEWER + DASHBOARD */
   #showcase { width:min(1400px, 100vw - 48px); position:relative; left:50%; transform:translateX(-50%); }
-  .sr-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(240px,30vw,360px); gap:20px; align-items:start; }
+  .sr-layout { display:grid; grid-template-columns:min(var(--img,420px), calc(100% - 264px)) minmax(0,780px); justify-content:center; gap:24px; align-items:start; }
+  .dash { container-type:inline-size; }
+  #dashMetrics { display:grid; gap:12px; }
+  @container (min-width:460px) { #dashMetrics { grid-template-columns:1fr 1fr; } }
   .dash { color:#fff; border-radius:18px; padding:22px; background:linear-gradient(155deg,#2B2FA8 0%,#6A2FC4 52%,#B8267E 100%); box-shadow:0 18px 50px rgba(74,47,180,.35); font-variant-numeric:tabular-nums; }
   .dash h3 { margin:0; font-size:26px; line-height:1.2; }
   .dash-sub { margin:2px 0 18px; font-size:13px; color:#E6E1FF; }
-  .metric { --c:#fff; background:rgba(14,10,48,.38); border-radius:12px; padding:14px 16px; margin-top:12px; }
+  .metric { --c:#fff; background:rgba(14,10,48,.38); border-radius:12px; padding:14px 16px; }
   .metric-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 12px; font-size:14px; }
   .metric-head small { display:block; font-size:12px; color:#CFC8F5; }
   .metric-val { font-size:28px; font-weight:600; color:var(--c); white-space:nowrap; }
@@ -209,7 +212,7 @@ var SR_STATS = {
     flops:   3.026
   }
 };
-var SR_DEVICE = "a Kaggle CPU (x86_64)";  // hardware used for run time
+var BICUBIC_PSNR = 29.57;  // dB, same image (baseline)
 // =====================================
 
 (function () {
@@ -267,6 +270,8 @@ var SR_DEVICE = "a Kaggle CPU (x86_64)";  // hardware used for run time
 
   base.onload = function () {
     W = base.naturalWidth; H = base.naturalHeight;
+    // the viewer column is as wide as the picture; the dashboard takes the rest
+    box.closest(".sr-layout").style.setProperty("--img", W + "px");
     size(); x = (W - vw) / 2; y = (H - vh) / 2; draw();
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); sweep(); } }, { rootMargin: "0px 0px -40% 0px" });
@@ -280,7 +285,7 @@ var SR_DEVICE = "a Kaggle CPU (x86_64)";  // hardware used for run time
   var METRICS = [
     { key: "psnr",    label: "PSNR",       note: "Higher is better", unit: "dB",     color: "#5CF2C2" },
     { key: "params",  label: "Parameters", note: "Lower is lighter", unit: "K",      color: "#FFD65C" },
-    { key: "runtime", label: "Run time",   note: "Lower is faster",  unit: "ms",     color: "#6FD8FF" },
+    { key: "runtime", label: "Run time",   note: "Measured on Kaggle CPU, lower is faster",  unit: "ms",     color: "#6FD8FF" },
     { key: "flops",   label: "FLOPs",      note: "Lower is cheaper", unit: "GFLOPs", color: "#FF9EC4" }
   ];
   var names = Object.keys(SR_STATS);
@@ -291,11 +296,11 @@ var SR_DEVICE = "a Kaggle CPU (x86_64)";  // hardware used for run time
       '<small>' + m.note + '</small></div><div class="metric-val"><span data-val="' + m.key + '"></span><i>' + m.unit + '</i></div></div>' +
       names.map(function (n) {
         return '<div class="bar" data-bar="' + n + '"><span>' + n + '</span><b><em data-fill="' + m.key + '"></em></b><span>' + show(SR_STATS[n][m.key]) + '</span></div>';
-      }).join("") + '</div>';
+      }).join("") + (m.key === "psnr" ? '<div class="bar"><span>Bicubic</span><b><em id="bicFill"></em></b><span>' + show(BICUBIC_PSNR) + '</span></div>' : "") + '</div>';
   }).join("");
   function dash(name) {
     $("dashName").textContent = name;
-    $("dashSub").textContent = "Cost and quality for this 2× reconstruction" + (SR_DEVICE ? ", timed on " + SR_DEVICE : "");
+    $("dashSub").textContent = "Cost and quality for this 2× reconstruction";
     METRICS.forEach(function (m) {
       document.querySelector('[data-val="' + m.key + '"]').textContent = show(SR_STATS[name][m.key]);
       var max = Math.max.apply(null, names.map(function (n) { return has(SR_STATS[n][m.key]) ? SR_STATS[n][m.key] : 0; }));
@@ -307,6 +312,9 @@ var SR_DEVICE = "a Kaggle CPU (x86_64)";  // hardware used for run time
       });
     });
   }
+
+  // Bicubic baseline, drawn on the same scale as the two models.
+  $("bicFill").style.width = BICUBIC_PSNR / Math.max.apply(null, names.map(function (n) { return SR_STATS[n].psnr || 0; }).concat(BICUBIC_PSNR)) * 100 + "%";
 
   // Switching model keeps the same spot and line position, so results are comparable.
   function pick(name) {
